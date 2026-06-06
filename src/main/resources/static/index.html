@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Management System | Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --sidebar-bg: rgba(17, 24, 39, 0.6);
+            --card-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .sidebar {
+            width: 280px;
+            height: 100%;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            border-right: 1px solid var(--glass-border);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .nav-item.active {
+            border-left: 4px solid var(--primary);
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, transparent 100%);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 16px;
+            border-radius: 30px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+        }
+        .stat-card.blue::before { background: var(--primary); }
+        .stat-card.purple::before { background: var(--secondary); }
+        .stat-card.green::before { background: var(--success); }
+
+        .stat-title { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+        .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--text-main); }
+        .stat-icon { position: absolute; right: 20px; bottom: 20px; font-size: 3rem; opacity: 0.1; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--primary-glow); }
+
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); color: #000; }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500; }
+        .form-control {
+            width: 100%; padding: 12px 16px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2); border: 1px solid var(--glass-border);
+            color: white; font-family: inherit; transition: border-color 0.3s;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+
+        .feature-panel { padding: 2rem; border-radius: 16px; margin-bottom: 2rem; }
+        .action-row { display: flex; gap: 1rem; margin-top: 1.5rem; }
+
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+        .badge-active { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .badge-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+        th { color: var(--text-muted); font-weight: 500; }
+
+        #toast {
+            position: fixed; bottom: 30px; right: 30px; padding: 16px 24px; border-radius: 12px;
+            background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border);
+            color: white; display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000;
+        }
+        #toast.show { transform: translateX(0); }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar glass">
+        <div class="logo">
+            <i class="fa-solid fa-building-columns"></i>
+            NexusBank
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('dashboard')">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </li>
+            <li class="nav-item" onclick="switchTab('accounts')">
+                <i class="fa-solid fa-wallet"></i> Accounts
+            </li>
+            <li class="nav-item" onclick="switchTab('cards')">
+                <i class="fa-regular fa-credit-card"></i> Cards
+            </li>
+            <li class="nav-item" onclick="switchTab('loans')">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Loans
+            </li>
+            <li class="nav-item" onclick="switchTab('payments')">
+                <i class="fa-solid fa-money-bill-transfer"></i> Payments
+            </li>
+            <li class="nav-item" onclick="switchTab('notifications')">
+                <i class="fa-regular fa-bell"></i> Notifications
+            </li>
+            <li class="nav-item" onclick="switchTab('admin')">
+                <i class="fa-solid fa-user-shield"></i> Admin Panel
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">Dashboard Overview</h1>
+            <div class="user-profile glass">
+                <div class="avatar">JD</div>
+                <div>
+                    <div style="font-weight: 600;">John Doe</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Customer</div>
+                </div>
+            </div>
+        </header>
+
+        <section id="dashboard" class="view-section active">
+            <div class="dashboard-grid">
+                <div class="stat-card glass blue">
+                    <div class="stat-title">Total Balance</div>
+                    <div class="stat-value" id="dash-balance">$0.00</div>
+                    <i class="fa-solid fa-wallet stat-icon"></i>
+                </div>
+                <div class="stat-card glass purple">
+                    <div class="stat-title">Active Loans</div>
+                    <div class="stat-value" id="dash-loans">$0.00</div>
+                    <i class="fa-solid fa-hand-holding-dollar stat-icon"></i>
+                </div>
+                <div class="stat-card glass green">
+                    <div class="stat-title">Total Transactions</div>
+                    <div class="stat-value" id="dash-tx-count">0</div>
+                    <i class="fa-solid fa-arrow-right-arrow-left stat-icon"></i>
+                </div>
+            </div>
+            
+            <div class="feature-panel glass" style="margin-top: 2rem;">
+                <h3>Recent Activity</h3>
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr>
+                    </thead>
+                    <tbody id="recent-activity-list">
+                        <tr><td colspan="4" style="text-align: center;">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="accounts" class="view-section">
+            <div id="accounts-container"></div>
+            
+            <div class="feature-panel glass" style="margin-top: 2rem;">
+                <h3>Transfer Funds</h3>
+                <div class="action-row">
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">To Account No.</label>
+                        <input type="text" id="transfer-to" class="form-control" placeholder="Enter target account">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">Amount ($)</label>
+                        <input type="number" id="transfer-amount" class="form-control" placeholder="0.00">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="processTransfer()"><i class="fa-solid fa-paper-plane"></i> Send Money</button>
+            </div>
+        </section>
+
+        <section id="cards" class="view-section">
+            <div class="dashboard-grid" id="cards-container"></div>
+        </section>
+
+        <section id="loans" class="view-section">
+            <div class="feature-panel glass">
+                <h3>Apply for a Loan</h3>
+                <div class="action-row">
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">Loan Type</label>
+                        <select class="form-control" id="loan-type">
+                            <option value="PERSONAL">PERSONAL</option>
+                            <option value="HOME">HOME</option>
+                            <option value="VEHICLE">VEHICLE</option>
+                            <option value="EDUCATION">EDUCATION</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">Amount ($)</label>
+                        <input type="number" id="loan-amount" class="form-control" placeholder="0.00">
+                    </div>
+                </div>
+                <button class="btn btn-warning" onclick="applyLoan()">Submit Application</button>
+            </div>
+            
+            <div class="feature-panel glass">
+                <h3>My Active Loans</h3>
+                <table>
+                    <thead>
+                        <tr><th>Loan ID</th><th>Type</th><th>Amount Due</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="loans-container"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="payments" class="view-section">
+            <div class="feature-panel glass">
+                <h3>Make a Payment</h3>
+                <div class="form-group">
+                    <label class="form-label">Payment Gateway Strategy</label>
+                    <select class="form-control" id="payment-gateway">
+                        <option value="UPI">UPI Gateway</option>
+                        <option value="CARD">Credit/Debit Card Gateway</option>
+                        <option value="NET_BANKING">Net Banking Gateway</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="payment-amount" class="form-control" placeholder="0.00">
+                </div>
+                <button class="btn btn-primary" onclick="processPayment()"><i class="fa-solid fa-shield-halved"></i> Process Secure Payment</button>
+            </div>
+            
+            <div class="feature-panel glass">
+                <h3>Payment History</h3>
+                <table>
+                    <thead>
+                        <tr><th>Payment ID</th><th>Gateway</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="payments-container"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="notifications" class="view-section">
+            <div id="notifications-container"></div>
+        </section>
+
+        <section id="admin" class="view-section">
+            <div class="feature-panel glass" style="text-align: center; padding: 4rem 2rem;">
+                <i class="fa-solid fa-lock" style="font-size: 4rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                <h2>Admin Access Required</h2>
+                <p style="color: var(--text-muted); margin-top: 1rem;">You need BankEmployee or Admin role to access User Management and System Settings.</p>
+                <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="showToast('Authentication Exception: Unauthorized', 'error')">Request Access</button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-info" id="toast-icon"></i>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+        let currentAccountNo = null;
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = message;
+            
+            toast.style.borderLeft = `4px solid ${type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--primary)'}`;
+            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation' : type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-info';
+            icon.style.color = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--primary)';
+
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'accounts': 'Account Management',
+                'cards': 'Cards Services',
+                'loans': 'Loan Management',
+                'payments': 'Payment Gateway',
+                'notifications': 'Notifications & Alerts',
+                'admin': 'Admin & Staff Portal'
+            };
+            document.getElementById('pageTitle').textContent = titles[tabId];
+            
+            refreshData();
+        }
+
+        async function refreshData() {
+            await fetchAccounts();
+            if (currentAccountNo) {
+                fetchTransactions();
+                fetchCards();
+                fetchLoans();
+                fetchPayments();
+                fetchNotifications();
+            }
+        }
+
+        async function fetchAccounts() {
+            try {
+                const res = await fetch('/api/accounts');
+                if(!res.ok) throw new Error("Failed to fetch");
+                const accounts = await res.json();
+                
+                if(accounts.length > 0) {
+                    currentAccountNo = accounts[0].accountNo;
+                    const totalBal = accounts.reduce((sum, acc) => sum + acc.balance, 0);
+                    document.getElementById('dash-balance').textContent = `$${totalBal.toFixed(2)}`;
+                    
+                    const container = document.getElementById('accounts-container');
+                    container.innerHTML = '';
+                    accounts.forEach(acc => {
+                        container.innerHTML += `
+                            <div class="feature-panel glass" style="border-left: 4px solid var(--primary);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h3 style="margin-bottom: 5px;">${acc.customer ? acc.customer.name : 'Primary'} Account</h3>
+                                        <span class="badge badge-active">${acc.status}</span>
+                                        <span style="color: var(--text-muted); font-size: 0.9rem; margin-left: 10px;">ACC: ${acc.accountNo}</span>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">$${acc.balance.toFixed(2)}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">Available Balance</div>
+                                    </div>
+                                </div>
+                                <div class="action-row">
+                                    <button class="btn btn-success" onclick="quickAction('deposit', '${acc.accountNo}')"><i class="fa-solid fa-arrow-down"></i> Deposit</button>
+                                    <button class="btn btn-danger" onclick="quickAction('withdraw', '${acc.accountNo}')"><i class="fa-solid fa-arrow-up"></i> Withdraw</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function fetchTransactions() {
+            if(!currentAccountNo) return;
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/transactions`);
+                const txs = await res.json();
+                document.getElementById('dash-tx-count').textContent = txs.length;
+                
+                let html = '';
+                [...txs].reverse().slice(0, 5).forEach(tx => {
+                    html += `<tr>
+                        <td>${new Date(tx.date).toLocaleDateString()}</td>
+                        <td>${tx.description || tx.transactionType}</td>
+                        <td><span class="badge ${tx.transactionType === 'DEPOSIT' ? 'badge-active' : 'badge-danger'}">${tx.transactionType}</span></td>
+                        <td>$${tx.amount.toFixed(2)}</td>
+                    </tr>`;
+                });
+                if(txs.length === 0) html = '<tr><td colspan="4">No recent activity found.</td></tr>';
+                document.getElementById('recent-activity-list').innerHTML = html;
+            } catch (err) {}
+        }
+
+        async function fetchCards() {
+            if(!currentAccountNo) return;
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/cards`);
+                const cards = await res.json();
+                
+                let html = '';
+                cards.forEach(card => {
+                    const isActive = card.status === 'ACTIVE';
+                    html += `
+                    <div class="feature-panel glass" style="background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9)); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -20px; top: -20px; font-size: 8rem; color: rgba(255,255,255,0.03);"><i class="fa-brands fa-cc-visa"></i></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+                            <span class="badge ${isActive ? 'badge-active' : 'badge-danger'}">${card.status}</span>
+                            <span style="font-weight: 600; font-size: 1.2rem; font-style: italic;">${card.cardType}</span>
+                        </div>
+                        <div style="font-size: 1.5rem; letter-spacing: 3px; margin-bottom: 1.5rem; font-family: monospace;">${card.cardNumber || '**** **** **** ****'}</div>
+                        <div style="display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.9rem;">
+                            <span>Card Holder</span>
+                            <span>${new Date(card.expiryDate).toLocaleDateString(undefined, {month:'2-digit', year:'2-digit'})}</span>
+                        </div>
+                        <div class="action-row" style="margin-top: 1.5rem;">
+                            ${isActive ? `<button class="btn btn-danger" onclick="blockCard('${card.cardId}')">Block Card</button>` : ''}
+                        </div>
+                    </div>`;
+                });
+                
+                html += `
+                <div class="feature-panel glass" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--glass-border); cursor: pointer;" onclick="requestCard()">
+                    <i class="fa-solid fa-plus" style="font-size: 2rem; color: var(--primary); margin-bottom: 10px;"></i>
+                    <h3 style="color: var(--text-muted);">Request New Card</h3>
+                </div>`;
+                
+                document.getElementById('cards-container').innerHTML = html;
+            } catch (err) {}
+        }
+
+        async function fetchLoans() {
+            if(!currentAccountNo) return;
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/loans`);
+                const loans = await res.json();
+                
+                const totalLoans = loans.reduce((sum, l) => sum + l.amount, 0);
+                document.getElementById('dash-loans').textContent = `$${totalLoans.toFixed(2)}`;
+
+                let html = '';
+                loans.forEach(loan => {
+                    if (loan.amount > 0) {
+                        html += `<tr>
+                            <td>${loan.loanId.substring(0,8)}</td>
+                            <td>${loan.loanType}</td>
+                            <td>$${loan.amount.toFixed(2)}</td>
+                            <td><span class="badge ${loan.status==='APPROVED'?'badge-active':'badge-pending'}">${loan.status}</span></td>
+                            <td><button class="btn btn-success" style="padding: 5px 10px;" onclick="payLoan('${loan.loanId}')">Pay EMI</button></td>
+                        </tr>`;
+                    }
+                });
+                if(html === '') html = '<tr><td colspan="5">No active loans found.</td></tr>';
+                document.getElementById('loans-container').innerHTML = html;
+            } catch (err) {}
+        }
+
+        async function fetchPayments() {
+            if(!currentAccountNo) return;
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/payments`);
+                const payments = await res.json();
+                let html = '';
+                payments.forEach(p => {
+                    html += `<tr>
+                        <td>${p.paymentId.substring(0,8)}</td>
+                        <td>${p.method}</td>
+                        <td>${new Date(p.paymentDate).toLocaleDateString()}</td>
+                        <td>$${p.amount.toFixed(2)}</td>
+                        <td><span class="badge badge-active">${p.status}</span></td>
+                    </tr>`;
+                });
+                if(payments.length === 0) html = '<tr><td colspan="5">No payments found.</td></tr>';
+                document.getElementById('payments-container').innerHTML = html;
+            } catch (err) {}
+        }
+
+        async function fetchNotifications() {
+            try {
+                const res = await fetch(`/api/notifications`);
+                const notifs = await res.json();
+                let html = '';
+                notifs.forEach(n => {
+                    html += `
+                    <div class="feature-panel glass" style="border-left: 4px solid var(--primary); margin-bottom: 1rem; padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h4 style="margin-bottom: 5px;">Notification</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">${new Date(n.sentOn).toLocaleString()}</span>
+                        </div>
+                        <p style="color: var(--text-muted);">${n.message}</p>
+                    </div>`;
+                });
+                if(notifs.length === 0) html = '<p style="color: var(--text-muted);">No new notifications.</p>';
+                document.getElementById('notifications-container').innerHTML = html;
+            } catch(e) {}
+        }
+
+        async function quickAction(type, accountNo) {
+            const amount = prompt(`Enter amount to ${type}:`);
+            if(!amount || isNaN(amount) || amount <= 0) return;
+            try {
+                const res = await fetch(`/api/accounts/${accountNo}/${type}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: parseFloat(amount) })
+                });
+                if(res.ok) {
+                    showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} successful!`, 'success');
+                    refreshData();
+                } else {
+                    const data = await res.json();
+                    showToast(data.error || 'Transaction failed', 'error');
+                }
+            } catch(e) { showToast('Server error', 'error'); }
+        }
+
+        async function processTransfer() {
+            const to = document.getElementById('transfer-to').value;
+            const amt = document.getElementById('transfer-amount').value;
+            if(!to || !amt || !currentAccountNo) { showToast('Please fill all fields', 'error'); return; }
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/transfer`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ toAccountNo: to, amount: parseFloat(amt) })
+                });
+                if(res.ok) {
+                    showToast('Transfer successful!', 'success');
+                    document.getElementById('transfer-to').value = '';
+                    document.getElementById('transfer-amount').value = '';
+                    refreshData();
+                } else { 
+                    const data = await res.json();
+                    showToast(data.error || 'Transfer failed. Check balance or account no.', 'error'); 
+                }
+            } catch(e) { showToast('Error connecting to server', 'error'); }
+        }
+
+        async function applyLoan() {
+            const type = document.getElementById('loan-type').value;
+            const amt = document.getElementById('loan-amount').value;
+            if(!amt || !currentAccountNo) { showToast('Please enter an amount', 'error'); return; }
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/loan`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: parseFloat(amt), type: type })
+                });
+                if(res.ok) {
+                    showToast(`${type} Loan approved!`, 'success');
+                    document.getElementById('loan-amount').value = '';
+                    refreshData();
+                } else { showToast('Failed to apply', 'error'); }
+            } catch(e) { showToast('Error', 'error'); }
+        }
+
+        async function payLoan(loanId) {
+            const amount = prompt("Enter EMI amount to pay:");
+            if(!amount || isNaN(amount) || amount <= 0) return;
+            try {
+                const res = await fetch(`/api/loans/${loanId}/pay`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: parseFloat(amount) })
+                });
+                if(res.ok) {
+                    showToast('EMI Payment successful!', 'success');
+                    refreshData();
+                } else { showToast('Payment failed. Check balance.', 'error'); }
+            } catch(e) { showToast('Error', 'error'); }
+        }
+
+        async function requestCard() {
+            if(!currentAccountNo) return;
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/cards`, { method: 'POST' });
+                if(res.ok) {
+                    showToast('New card issued!', 'success');
+                    refreshData();
+                }
+            } catch(e) { showToast('Error', 'error'); }
+        }
+
+        async function blockCard(cardId) {
+            try {
+                const res = await fetch(`/api/cards/${cardId}/block`, { method: 'POST' });
+                if(res.ok) {
+                    showToast('Card blocked!', 'success');
+                    refreshData();
+                }
+            } catch(e) { showToast('Error', 'error'); }
+        }
+
+        async function processPayment() {
+            const gw = document.getElementById('payment-gateway').value;
+            const amt = document.getElementById('payment-amount').value;
+            if(!amt || !currentAccountNo) { showToast('Please enter an amount', 'error'); return; }
+            try {
+                const res = await fetch(`/api/accounts/${currentAccountNo}/payments`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: parseFloat(amt), gateway: gw })
+                });
+                if(res.ok) {
+                    showToast(`Payment of $${amt} via ${gw} successful!`, 'success');
+                    document.getElementById('payment-amount').value = '';
+                    refreshData();
+                } else { showToast('Payment failed', 'error'); }
+            } catch(e) { showToast('Error', 'error'); }
+        }
+
+        // Initialize
+        refreshData();
+    </script>
+</body>
+</html>
