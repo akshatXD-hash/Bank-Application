@@ -648,6 +648,8 @@
             const amt = document.getElementById('transfer-amount').value;
             if(!to || !amt || !currentAccountNo) { showToast('Please fill all fields', 'error'); return; }
             try {
+
+                
                 const res = await fetch(`/api/accounts/${currentAccountNo}/transfer`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ toAccountNo: to, amount: parseFloat(amt) })
@@ -734,7 +736,7 @@
             } catch(e) { showToast('Error', 'error'); }
         }
 
-        // Initialize
+        // Initialize application data
         refreshData();
     </script>
 </body>
